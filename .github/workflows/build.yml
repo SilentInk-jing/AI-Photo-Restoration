@@ -1,0 +1,102 @@
+name: Build and package
+on:
+  push:
+    branches: [main, v3.0-dev]
+  pull_request:
+    branches: [main, v3.0-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests (CPU)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python -m pip install -r server/requirements.txt
+          python -m pip install 'torch>=2.6,<3' --index-url https://download.pytorch.org/whl/cpu
+      - name: Run unit tests
+        working-directory: server
+        run: python -m unittest discover -s . -p 'test_*.py' -v
+
+  miniprogram:
+    name: Mini Program source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Check JavaScript and JSON
+        run: |
+          find miniprogram -type f -name '*.js' -print0 | xargs -0 -n 1 node --check
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for path in [Path('project.config.json'), *Path('miniprogram').rglob('*.json')]:
+              json.loads(path.read_text(encoding='utf-8'))
+              print('OK', path)
+          PY
+
+  package:
+    name: Download packages
+    needs: [backend, miniprogram]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Package tracked source (no photos or weights)
+        run: |
+          mkdir -p dist/full dist/miniprogram dist/backend dist/docs
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          tracked = subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          files = [p for p in tracked if p and not p.startswith(('server/data/','server/models/')) and not p.endswith(('.pt','.pth','.ckpt','.onnx','.env')) and Path(p).is_file() and not Path(p).is_symlink()]
+          groups = {
+              'full': [p for p in files if p.startswith(('miniprogram/','server/','docs/','.github/workflows/')) or p in ('README.md','README_CN.md','CHANGELOG.md','project.config.json','.gitignore')],
+              'miniprogram': [p for p in files if p.startswith('miniprogram/') or p in ('project.config.json','README.md','README_CN.md')],
+              'backend': [p for p in files if p.startswith('server/') or p in ('README.md','README_CN.md','docs/MULTIMODEL_CN.md','docs/MULTIMODEL_EN.md')],
+              'docs': [p for p in files if p.startswith('docs/') or p in ('README.md','README_CN.md','CHANGELOG.md')],
+          }
+          for name, paths in groups.items():
+              with ZipFile(f'dist/{name}/AI-Photo-Restoration-{name}.zip','w',ZIP_DEFLATED) as z:
+                  for p in paths: z.write(p,p)
+                  if name in ('full','backend'):
+                      for folder in ('server/data/train/','server/data/val/','server/models/'): z.writestr(folder,'')
+          PY
+          for dir in dist/*; do (cd "$dir" && sha256sum *.zip > SHA256SUMS.txt); done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AI-Photo-Restoration-full
+          path: dist/full/
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AI-Photo-Restoration-miniprogram
+          path: dist/miniprogram/
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AI-Photo-Restoration-backend
+          path: dist/backend/
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v5
+        with:
+          name: AI-Photo-Restoration-docs
+          path: dist/docs/
+          retention-days: 30
+          if-no-files-found: error
