@@ -2,11 +2,14 @@ const {apiBase}=require('../../config')
 const languages=require('../../i18n')
 const clamp=v=>Math.max(0,Math.min(1,v))
 Page({
-  data:{lang:'zh',t:languages.zh,advanced:false,engineKey:'',source:'',result:'',cw:300,ch:300,brush:24,enhance:false,ai:true,engineLabel:'',busy:false,hasStrokes:false,showOriginal:false},
+  data:{lang:'zh',t:languages.zh,advanced:false,lama:false,face:false,upscale:false,stageKeys:[],warningKeys:[],engineKey:'',source:'',result:'',cw:300,ch:300,brush:24,enhance:false,ai:true,engineLabel:'',busy:false,hasStrokes:false,showOriginal:false},
   strokes:[], current:null,
   onLoad(){const lang=wx.getStorageSync('restore_language')==='en'?'en':'zh';this.setLanguage(lang);},
-  setLanguage(lang){const t=languages[lang];this.setData({lang,t,engineLabel:t[this.data.engineKey]||''});wx.setNavigationBarTitle({title:t.nav});wx.setStorageSync('restore_language',lang);},
+  setLanguage(lang){const t=languages[lang];this.setData({lang,t,engineLabel:this.data.stageKeys.map(k=>t[k]||k).join(' → '),warningText:this.data.warningKeys.map(k=>t[k]||k).join(' · ')});wx.setNavigationBarTitle({title:t.nav});wx.setStorageSync('restore_language',lang);},
   switchLanguage(){this.setLanguage(this.data.lang==='zh'?'en':'zh');},
+  toggleLama(e){this.setData({lama:e.detail.value});},
+  toggleFace(e){this.setData({face:e.detail.value});},
+  toggleUpscale(e){this.setData({upscale:e.detail.value});},
   toggleAdvanced(e){this.setData({advanced:e.detail.value});},
   detect(){if(this.data.busy||!this.img||!this.data.source)return;this.setData({busy:true});this.current=null;wx.uploadFile({url:apiBase+'/detect',filePath:this.data.source,name:'image',timeout:60000,success:r=>{try{const d=JSON.parse(r.data);if(r.statusCode!==200||!Array.isArray(d.strokes))throw Error();const remaining=Math.max(0,120-this.strokes.length);const s=d.strokes.slice(0,remaining);this.strokes.push(...s);this.setData({hasStrokes:!!this.strokes.length});this.draw();this.toast(s.length?this.data.t.detected:this.data.t.none);}catch(e){this.toast(this.data.t.failed);}},fail:()=>this.toast(this.data.t.failed),complete:()=>this.setData({busy:false})});},
   choosePhoto(){
@@ -43,14 +46,14 @@ Page({
   end(){this.current=null;},
   draw(){if(!this.ctx||!this.img)return;const c=this.ctx,w=this.rect.width,h=this.rect.height;c.clearRect(0,0,w,h);c.drawImage(this.img,0,0,w,h);
     c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(255,61,66,0.58)';c.fillStyle=c.strokeStyle;
-    for(const s of this.strokes){const a=s.points;const r=s.width*w/2;c.lineWidth=r*2;c.beginPath();if(a.length===1){c.arc(a[0][0]*w,a[0][1]*h,r,0,2*Math.PI);c.fill();}else{c.moveTo(a[0][0]*w,a[0][1]*h);for(const p of a.slice(1))c.lineTo(p[0]*w,p[1]*h);c.stroke();}}},
+    for(const s of this.strokes){const a=s.points;if(s.kind==='box'){c.fillRect(a[0][0]*w,a[0][1]*h,(a[1][0]-a[0][0])*w,(a[1][1]-a[0][1])*h);continue;}const r=s.width*w/2;c.lineWidth=r*2;c.beginPath();if(a.length===1){c.arc(a[0][0]*w,a[0][1]*h,r,0,2*Math.PI);c.fill();}else{c.moveTo(a[0][0]*w,a[0][1]*h);for(const p of a.slice(1))c.lineTo(p[0]*w,p[1]*h);c.stroke();}}},
   brushChange(e){this.setData({brush:e.detail.value});},toggleAI(e){this.setData({ai:e.detail.value});},toggleEnhance(e){this.setData({enhance:e.detail.value});},
   undo(){if(this.data.busy)return;this.current=null;this.strokes.pop();this.setData({hasStrokes:!!this.strokes.length});this.draw();},
   clear(){if(this.data.busy)return;this.current=null;this.strokes=[];this.setData({hasStrokes:false});this.draw();},
-  repair(){if(this.data.busy||!this.img||(!this.strokes.length&&!this.data.enhance))return;
+  repair(){if(this.data.busy||!this.img||(!this.strokes.length&&!this.data.enhance&&!this.data.face&&!this.data.upscale))return;
     this.current=null;this.setData({busy:true});
-    wx.uploadFile({url:apiBase+'/repair',filePath:this.data.source,name:'image',timeout:60000,formData:{strokes:JSON.stringify(this.strokes),enhance:String(this.data.enhance),engine:this.data.advanced?'advanced':this.data.ai?'auto':'classic'},
-      success:r=>{try{const d=JSON.parse(r.data);if(r.statusCode!==200||!d.image)throw Error(this.data.lang==='zh'&&typeof d.detail==='string'?d.detail:this.data.t.repairError);const path=wx.env.USER_DATA_PATH+'/repair_'+Date.now()+'.jpg';wx.getFileSystemManager().writeFile({filePath:path,data:d.image,encoding:'base64',success:()=>{this.removeOldResult();this.lastResult=path;this.img=null;this.ctx=null;this.setData({result:path,showOriginal:false,engineKey:d.engine,engineLabel:this.data.t[d.engine]||this.data.t.enhance_only});},fail:()=>this.toast(this.data.t.tempError),complete:()=>this.setData({busy:false})});}catch(e){this.toast(e.message||this.data.t.repairError);this.setData({busy:false});}},
+    wx.uploadFile({url:apiBase+'/repair',filePath:this.data.source,name:'image',timeout:60000,formData:{strokes:JSON.stringify(this.strokes),enhance:String(this.data.enhance),engine:this.data.lama?'lama':this.data.advanced?'advanced':this.data.ai?'auto':'classic',face_restore:String(this.data.face),upscale:this.data.upscale?'2':'1'},
+      success:r=>{try{const d=JSON.parse(r.data);if(r.statusCode!==200||!d.image)throw Error(this.data.lang==='zh'&&typeof d.detail==='string'?d.detail:this.data.t.repairError);const path=wx.env.USER_DATA_PATH+'/repair_'+Date.now()+'.jpg';wx.getFileSystemManager().writeFile({filePath:path,data:d.image,encoding:'base64',success:()=>{this.removeOldResult();this.lastResult=path;this.img=null;this.ctx=null;this.setData({result:path,showOriginal:false,engineKey:d.engine,stageKeys:d.stages||[d.engine],warningKeys:d.warnings||[],engineLabel:(d.stages||[d.engine]).map(k=>this.data.t[k]||k).join(' → '),warningText:(d.warnings||[]).map(k=>this.data.t[k]||k).join(' · ')});},fail:()=>this.toast(this.data.t.tempError),complete:()=>this.setData({busy:false})});}catch(e){this.toast(e.message||this.data.t.repairError);this.setData({busy:false});}},
       fail:()=>{this.toast(this.data.t.failed);this.setData({busy:false});}});
   },
   removeOldResult(){if(this.lastResult){wx.getFileSystemManager().unlink({filePath:this.lastResult,fail:()=>{}});this.lastResult=null;}},

@@ -1,5 +1,10 @@
 # Changelog / 版本记录
 
+## 3.0.0-alpha.2 — development preview / 开发预览
+- Optional native YOLO, LaMa, GFPGAN and Real-ESRGAN adapters, editable rectangular suggestions and explicit pipeline warnings. / 四种可选模型适配、可编辑矩形建议及执行状态提示。
+- New UI switches, 2× upscaling and mocked pipeline tests. / 新界面选项、2倍放大与模拟推理测试。
+- Real weights and dependency integration not yet verified. / 真实权重及依赖集成未验证。
+
 ## 3.0.0-alpha.1 — development preview / 开发预览
 - Experimental editable scratch suggestions; optional local ONNX adapter. / 实验性划痕建议及本地 ONNX 适配器。
 - Chinese/English UI and local model administration CLI. / 中英文界面及本地模型管理命令。
