@@ -1,5 +1,10 @@
 # Changelog / 版本记录
 
+## 3.0.0-alpha.1 — development preview / 开发预览
+- Experimental editable scratch suggestions; optional local ONNX adapter. / 实验性划痕建议及本地 ONNX 适配器。
+- Chinese/English UI and local model administration CLI. / 中英文界面及本地模型管理命令。
+- V3 tests included, not yet executed on branch. / 新增测试尚未在分支运行。
+
 ## 2.0.0 — prototype / 原型
 - Optional residual U-Net and masked patch inference; OpenCV fallback. / 残差 U-Net 分块推理与 OpenCV 回退。
 - Offline incremental training, validation-gated promotion, rollback and scheduled training script. / 离线增量训练、验证门槛上线、回滚与定时训练脚本。

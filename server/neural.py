@@ -51,6 +51,9 @@ def get_model():
                 torch.set_num_threads(max(1,int(os.getenv('TORCH_THREADS','2'))))
                 _model=load_model(MODEL_PATH); _version=version
             return _model
+        except FileNotFoundError:
+            _model=None; _version=None
+            return None
         except Exception:
             return _model
 
