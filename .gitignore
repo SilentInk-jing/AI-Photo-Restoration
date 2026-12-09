@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Private training data and model artifacts
+/server/data/train/*
+!/server/data/train/.gitkeep
+/server/data/val/*
+!/server/data/val/.gitkeep
+/server/models/*
+!/server/models/.gitkeep
+project.private.config.json

@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="eyebrow">PHOTO RESTORE</view>
+  <view class="title">让旧照片重获新生</view>
+  <view class="subtitle">去除自有照片上的日期戳、污渍和划痕，保留珍贵回忆。</view>
+  <view wx:if="{{!source}}" class="empty" bindtap="choosePhoto">
+    <view class="plus">＋</view><view class="strong">选择一张照片</view><view class="muted">JPG / PNG · 最大 8 MB</view>
+  </view>
+  <view wx:if="{{source}}" class="panel">
+    <view class="row"><text class="strong">{{result ? '修复预览' : '涂抹修复区域'}}</text><text class="link" bindtap="choosePhoto">换照片</text></view>
+    <view wx:if="{{result}}" class="result"><image src="{{showOriginal ? source : result}}" mode="widthFix" style="width:100%" bindtap="preview"/></view>
+    <canvas wx:else type="2d" id="editor" class="editor" style="width:{{cw}}px;height:{{ch}}px" disable-scroll="true" catchtouchstart="start" catchtouchmove="move" catchtouchend="end" catchtouchcancel="end"/>
+    <view wx:if="{{!result}}">
+      <view class="muted tip">用手指覆盖需要修复的位置，尽量不要涂到人脸和细节。</view>
+      <view class="row brush"><text>画笔大小</text><text>{{brush}} px</text></view>
+      <slider min="8" max="60" value="{{brush}}" activeColor="#285c49" bindchange="brushChange"/>
+      <view class="actions"><button bindtap="undo" disabled="{{busy || !hasStrokes}}">撤销</button><button bindtap="clear" disabled="{{busy || !hasStrokes}}">清空</button></view>
+      <view class="row setting"><view><view>神经网络修复优先</view><view class="muted">模型未就绪时自动切换经典算法</view></view><switch color="#285c49" checked="{{ai}}" bindchange="toggleAI" disabled="{{busy}}"/></view>
+      <view class="row setting"><view><view>老照片增强</view><view class="muted">轻度降噪与对比度优化</view></view><switch color="#285c49" checked="{{enhance}}" bindchange="toggleEnhance" disabled="{{busy}}"/></view>
+      <button class="primary" loading="{{busy}}" disabled="{{busy || (!hasStrokes && !enhance)}}" bindtap="repair">开始修复</button>
+    </view>
+    <view wx:else>
+      <view class="muted tip">{{engineLabel}}</view>
+      <button class="secondary" bindtap="compare">{{showOriginal ? '查看修复结果' : '查看原照片'}}</button>
+      <button class="primary" bindtap="save">保存修复照片</button>
+      <button class="secondary" bindtap="again">继续编辑原图</button>
+    </view>
+  </view>
+  <view class="foot">仅处理您拥有或获授权编辑的照片。图片发送到配置的修复服务器，服务端默认不持久保存。修复结果可能与原始细节存在差异。</view>
+</view>
