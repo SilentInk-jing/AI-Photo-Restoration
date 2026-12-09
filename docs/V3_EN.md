@@ -15,5 +15,33 @@ Adapter contract: dynamic spatial NCHW float32 inputs image (1,3,H,W), RGB [0,1]
 ## Verification
 Install AI dependencies and run python -m unittest test_main.py test_neural.py test_v3.py from server. From root run node --check miniprogram/pages/index/index.js and node --check miniprogram/i18n.js. Test localization, proposals, editing, fallback and saving on real devices. Advanced inference requires separate tests with actual compatible weights. The development branch is not production verified; do not expose directly to the internet.
 
-## Roadmap
-Trained YOLO watermark detection needs authorized labeled data and training. Specific LaMa weights, GFPGAN face restoration and Real-ESRGAN super-resolution require separate integration, verification and license review. Web administration, authentication, ads and payments are not implemented. Existing V2 offline gated training remains in place; no collection of customer uploads.
+## Next stage: V3.0.0-alpha.3 (planned)
+
+Alpha.2 supplies optional YOLO, LaMa, GFPGAN and Real-ESRGAN inference adapters. Actual checkpoints, dependency compatibility and end-to-end tests remain unverified. The following items are planned, not completed features.
+
+| Priority | Module | Development objective |
+|---|---|---|
+| P0 | Multi-model verification | Verify dependency versions and checkpoint licenses, real-image inference, failure fallback and WeChat device behavior. |
+| P0 | Authentication and permissions | WeChat sign-in, server sessions, administrator roles, task ownership checks, rate limiting and privacy protection. |
+| P1 | Visual AI training administration | Dataset import, training jobs, progress and logs, metric comparison, model version management and rollback. |
+| P1 | Automated YOLO training | Import authorized annotations; split by original image into train/validation/test; record precision, recall, mAP50 and mAP50-95. Require evaluation and human approval before promotion. |
+| P1 | GPU acceleration and job queues | Separate inference/training workers, asynchronous job IDs, status polling, timeouts/cancellation, resource limits and CPU fallback. |
+| P2 | Black-and-white photo colorization | Optional local colorization, strength adjustment and before/after comparison; explain that generated colors are not necessarily historically accurate. |
+| P2 | Ads, membership and paid restoration | Add rewarded video, membership entitlements, orders and server-side payment verification after core stability and platform requirements are satisfied. |
+
+### Proposed implementation sequence
+1. Complete alpha.2 unit tests, real-checkpoint and dependency compatibility verification; retain OpenCV fallback.
+2. Establish authentication, administrative isolation, job state and persistence; disallow unauthorized training controls.
+3. Develop the training dashboard and dataset management. Retain existing U-Net incremental training and add an independent YOLO training pipeline. Never collect customer uploads for training by default.
+4. Move long-running inference and training into resource-limited queues; report actual models used and failure reasons.
+5. Integrate optional colorization, then verify WeChat devices, concurrency, privacy, model quality and rollback.
+6. Implement monetization last, subject to WeChat review and applicable eligibility requirements.
+
+### Acceptance criteria
+- Existing and new tests are reproducible; real-checkpoint failures provide clear warnings or safe fallback.
+- Regular users cannot access administration or other users' jobs; training data is authorized and supports deletion and retention controls.
+- No unvalidated candidate replaces an active model; retain metrics, versions and rollback records.
+- Chinese and English UI and developer documentation remain synchronized.
+- Develop on `v3.0-dev` without merging into `main` before acceptance. Do not restore the removed GitHub Actions build workflow in this stage.
+
+See [current multi-model setup](MULTIMODEL_EN.md). Specific dependencies, queue and database choices remain to be decided during implementation.

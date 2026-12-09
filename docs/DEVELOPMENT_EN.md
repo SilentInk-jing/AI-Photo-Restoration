@@ -13,3 +13,7 @@
 6. In `server/`, run `python -m unittest test_main.py test_neural.py` with AI dependencies installed. For classic-only tests run `python -m unittest test_main.py`. From root run `node --check miniprogram/pages/index/index.js`.
 
 Extend input validation and API tests when changing the request contract. Keep image decoding and neural inference separate from the UI. Do not commit data, secrets or weights. Production authentication, rate limiting, privacy disclosure, device testing and performance testing are required before launch.
+
+## V3.0 next-stage development plan
+
+See [V3.0 Alpha.3 roadmap and acceptance criteria](V3_EN.md#next-stage-v300-alpha3-planned) for multi-model verification, authentication, visual training administration, automated YOLO training, GPU job queues, colorization and monetization. These are planned features, not implemented functionality.
