@@ -112,7 +112,7 @@ def process(raw: bytes, strokes_json: str, enhance: bool, engine: str = 'auto', 
     h,w=image.shape[:2]
     ok,out=cv2.imencode('.jpg',image,[cv2.IMWRITE_JPEG_QUALITY,92])
     if not ok: raise HTTPException(500,'图片编码失败')
-    return {'image':base64.b64encode(out.tobytes()).decode('ascii'),'width':w,'height':h,'engine':used if np.any(mask) else stages[0],'stages':stages,'warnings':warnings}
+    return {'image':base64.b64encode(out.tobytes()).decode('ascii'),'width':w,'height':h,'engine':used if np.any(mask) or stages[0]=='enhancement' else stages[0],'stages':stages,'warnings':warnings}
 
 @app.post('/repair')
 async def repair(image: UploadFile=File(...), strokes: str=Form('[]'), enhance: bool=Form(False), engine: str=Form('auto'), face_restore: bool=Form(False), upscale: int=Form(1)):

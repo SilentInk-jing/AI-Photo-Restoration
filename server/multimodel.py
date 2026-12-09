@@ -11,7 +11,7 @@ MAX_MODEL_SIDE=1024
 
 def local_file(key):
     value=os.getenv(key,'')
-    return Path(value).expanduser().resolve() if value and Path(value).expanduser().is_file() else None
+    return Path(value).expanduser().absolute() if value and Path(value).expanduser().is_file() else None
 
 def load_cached(key,path,factory):
     stat=path.stat()
