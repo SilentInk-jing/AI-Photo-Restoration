@@ -23,10 +23,3 @@ On Windows activate with `.venv\Scripts\activate`. Open http://127.0.0.1:8000/he
 | [API reference](docs/API_EN.md) | [接口文档](docs/API_CN.md) |
 
 See [Changelog](CHANGELOG.md). No trained model weights, private data, or credentials are included. Training is offline using authorized clean originals, not automatic collection of customer uploads. A candidate must beat both OpenCV and the active model by more than 2% masked validation MAE by default before promotion. This does not establish real-world improvement. The original development report records seven passing backend tests, JS syntax verification, and a synthetic training smoke test that correctly rejected a worse candidate. WeChat end-to-end tests, Docker builds, GPU deployment and real-photo quality remain unverified. This prototype lacks production authentication and abuse controls; do not expose it directly to the internet. The current application UI is Chinese; the documentation is bilingual.
-
-## Automated builds and downloads
-[![V3 development build](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions/workflows/build.yml/badge.svg?branch=v3.0-dev)](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions/workflows/build.yml)
-
-[V3 development source](https://github.com/SilentInk-jing/AI-Photo-Restoration/tree/v3.0-dev) · [Actions builds and artifacts](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions/workflows/build.yml)
-
-Select a successful run for the desired branch to download source ZIPs and checksums. To trigger a build manually, select Run workflow, then choose v3.0-dev for the latest development version. Artifacts expire after 30 days and may require sign-in. No APK, model weights or published Mini Program is included.
