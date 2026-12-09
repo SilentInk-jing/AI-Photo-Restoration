@@ -28,3 +28,8 @@ Windows 使用 `.venv\Scripts\activate` 激活环境。打开 http://127.0.0.1:8
 输入 JPG、PNG、WEBP，最大8 MiB及2400万像素，输出 JPEG 最长边2000像素。暂不包含训练权重或私人数据、密钥。原开发记录显示7项后端测试、JS语法检查通过；合成数据训练冒烟测试正确拒绝较差的候选模型（MAE 0.033452，OpenCV 0.032548）。真实照片、微信真机、Docker 构建、GPU部署和生产负载尚未验证。生产前需增加鉴权、防滥用、限流及隐私合规措施，不应直接公开 API。文档与界面为中英文双语，API 错误详情可能仍为中文。V3 alpha 新增测试代码尚未在本分支执行。详见 [V3 开发说明](docs/V3_CN.md)。
 
 [版本记录](CHANGELOG.md)
+
+## 自动构建与下载
+[![Build and package](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions/workflows/build.yml/badge.svg?branch=v3.0-dev)](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions/workflows/build.yml)
+
+进入 [Actions](https://github.com/SilentInk-jing/AI-Photo-Restoration/actions)，选择成功的 **Build and package** 记录，在 Artifacts 中下载完整项目、小程序源码、Python 后端或中英文文档。包含 SHA-256 校验文件，保留30天，下载可能需要登录 GitHub。这些是开发源码包，不是 APK 或已发布的微信小程序。自动测试不代表第三方模型权重及真机已验证。
