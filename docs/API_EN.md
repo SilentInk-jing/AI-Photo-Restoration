@@ -1,7 +1,7 @@
 # API reference
 [中文](API_CN.md) | [Home](../README.md)
 
-`GET /health` returns `ok` and `neural_ready` booleans. FastAPI interactive docs are at `/docs` in the development environment.
+`GET /health` returns base service status and static optional-model diagnostics. FastAPI interactive docs are at `/docs` in the development environment.\n\nKey fields:\n\n| Field | Meaning |\n|---|---|\n| ok | API process responds normally |\n| neural_ready | Residual U-Net model is loaded |\n| advanced_available | ONNX session is loaded |\n| models_configured | Compatibility field indicating configured model/checkpoint files |\n| model_diagnostics.device | Configured model device; defaults to cpu |\n| model_diagnostics.models | Static per-model state, checkpoint presence and detectable missing dependencies |\n| model_diagnostics.note | Explicitly states that real checkpoint inference has not been run |\n\nStates are `not_configured`, `incomplete_configuration`, `missing_dependencies` and `configured_unverified`. For LaMa, `weights_present` means its configured directories and checkpoint files are present; for other models it means the configured weight file exists. None of these states proves successful inference.
 
 `POST /repair` accepts multipart/form-data:
 

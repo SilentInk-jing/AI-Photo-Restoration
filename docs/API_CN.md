@@ -1,7 +1,7 @@
 # API 接口文档
 [English](API_EN.md) | [首页](../README_CN.md)
 
-`GET /health` 返回 `ok`、`neural_ready` 布尔值。开发环境 FastAPI 交互文档为 `/docs`。
+`GET /health` 返回基础状态以及多模型静态诊断。开发环境 FastAPI 交互文档为 `/docs`。\n\n主要字段：\n\n| 字段 | 说明 |\n|---|---|\n| ok | API 进程是否正常响应 |\n| neural_ready | 残差 U-Net 模型是否已加载 |\n| advanced_available | ONNX 会话是否已加载 |\n| models_configured | 四种可选模型的权重/配置文件是否存在（兼容字段） |\n| model_diagnostics.device | 当前配置的模型设备，默认 cpu |\n| model_diagnostics.models | 各模型的静态状态、权重文件存在性及可检测的缺失依赖 |\n| model_diagnostics.note | 明确说明未执行真实权重推理 |\n\n模型状态包括 `not_configured`、`incomplete_configuration`、`missing_dependencies`、`configured_unverified`。LaMa 的 `weights_present` 表示其配置目录及检查点文件齐备；其他模型表示配置的权重文件存在。所有状态均不代表推理已经验证。
 
 `POST /repair` 使用 multipart/form-data：
 
