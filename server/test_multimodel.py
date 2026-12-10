@@ -1,4 +1,4 @@
-import io, json, unittest
+import io, json, unittest, os, tempfile
 from unittest.mock import patch
 import numpy as np
 from PIL import Image
@@ -35,3 +35,24 @@ class TestMultiModel(unittest.TestCase):
         with patch('multimodel.local_file',return_value=None):
             self.assertIsNone(multimodel.yolo_boxes(np.zeros((30,30,3),np.uint8)))
             self.assertIsNone(multimodel.face_restore(np.zeros((30,30,3),np.uint8)))
+
+
+    def test_diagnostics_unconfigured(self):
+        with patch.dict(os.environ, {}, clear=True):
+            report=multimodel.model_diagnostics()
+        self.assertEqual(report['models']['yolo']['status'],'not_configured')
+        self.assertEqual(report['models']['lama']['status'],'not_configured')
+        self.assertIn('not been verified',report['note'])
+
+    def test_diagnostics_distinguishes_missing_dependencies(self):
+        with tempfile.NamedTemporaryFile(suffix='.pt') as weights:
+            with patch.dict(os.environ, {'YOLO_WEIGHTS':weights.name}, clear=True), patch('multimodel._module_available',return_value=False):
+                report=multimodel.model_diagnostics()
+        self.assertEqual(report['models']['yolo']['status'],'missing_dependencies')
+        self.assertEqual(report['models']['yolo']['missing_dependencies'],['ultralytics'])
+
+    def test_diagnostics_never_claims_verified(self):
+        with tempfile.NamedTemporaryFile(suffix='.pt') as weights:
+            with patch.dict(os.environ, {'YOLO_WEIGHTS':weights.name}, clear=True), patch('multimodel._module_available',return_value=True):
+                report=multimodel.model_diagnostics()
+        self.assertEqual(report['models']['yolo']['status'],'configured_unverified')

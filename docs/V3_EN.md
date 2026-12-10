@@ -15,7 +15,7 @@ Adapter contract: dynamic spatial NCHW float32 inputs image (1,3,H,W), RGB [0,1]
 ## Verification
 Install AI dependencies and run python -m unittest test_main.py test_neural.py test_v3.py from server. From root run node --check miniprogram/pages/index/index.js and node --check miniprogram/i18n.js. Test localization, proposals, editing, fallback and saving on real devices. Advanced inference requires separate tests with actual compatible weights. The development branch is not production verified; do not expose directly to the internet.
 
-## Next stage: V3.0.0-alpha.3 (planned)
+## V3.0.0-alpha.3: P0 multi-model diagnostics (implemented in this commit)\n\nThe `GET /health` response now includes `model_diagnostics`, reporting configuration state, checkpoint-file presence and detectable missing dependencies for YOLO, LaMa, GFPGAN and Real-ESRGAN. States include `not_configured`, `incomplete_configuration`, `missing_dependencies` and `configured_unverified`. These checks do not load checkpoints or run inference; `configured_unverified` does not mean the model can infer successfully. The existing `models_configured` field remains for client compatibility. Unit tests cover unconfigured, missing-dependency and unverified states. Real-checkpoint inference, GPU compatibility and WeChat device acceptance remain outstanding.\n\n## Next stage: V3.0.0-alpha.3 (planned)
 
 Alpha.2 supplies optional YOLO, LaMa, GFPGAN and Real-ESRGAN inference adapters. Actual checkpoints, dependency compatibility and end-to-end tests remain unverified. The following items are planned, not completed features.
 

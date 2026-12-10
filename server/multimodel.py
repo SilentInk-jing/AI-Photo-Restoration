@@ -1,5 +1,5 @@
 """Optional local model adapters. Install and verify trusted weights before enabling."""
-import os, threading, subprocess, tempfile, logging
+import os, threading, subprocess, tempfile, logging, importlib.util
 from pathlib import Path
 import cv2
 import numpy as np
@@ -110,3 +110,43 @@ def super_resolution(image,scale=2):
 
 def configured():
     return {'yolo':local_file('YOLO_WEIGHTS') is not None,'lama':lama_ready(),'gfpgan':local_file('GFPGAN_WEIGHTS') is not None,'realesrgan':local_file('REALESRGAN_WEIGHTS') is not None}
+
+
+def _module_available(name):
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, ValueError, ModuleNotFoundError):
+        return False
+
+def model_diagnostics():
+    """Report configuration state without loading weights or claiming inference is verified."""
+    report = {}
+    checks = {
+        'yolo': ('YOLO_WEIGHTS', ('ultralytics',)),
+        'gfpgan': ('GFPGAN_WEIGHTS', ('gfpgan', 'torch')),
+        'realesrgan': ('REALESRGAN_WEIGHTS', ('realesrgan', 'basicsr', 'torch')),
+    }
+    for name, (env_key, modules) in checks.items():
+        path = local_file(env_key)
+        if path is None:
+            report[name] = {'status': 'not_configured', 'weights_present': False, 'missing_dependencies': []}
+            continue
+        missing = [module for module in modules if not _module_available(module)]
+        report[name] = {
+            'status': 'missing_dependencies' if missing else 'configured_unverified',
+            'weights_present': True,
+            'missing_dependencies': missing,
+        }
+    lama_paths = {
+        'repository': os.getenv('LAMA_ROOT', ''),
+        'model_directory': os.getenv('LAMA_MODEL_DIR', ''),
+        'python': os.getenv('LAMA_PYTHON', ''),
+    }
+    if not any(lama_paths.values()):
+        report['lama'] = {'status': 'not_configured', 'weights_present': False, 'missing_dependencies': []}
+    elif lama_ready():
+        report['lama'] = {'status': 'configured_unverified', 'weights_present': True, 'missing_dependencies': []}
+    else:
+        report['lama'] = {'status': 'incomplete_configuration', 'weights_present': False, 'missing_dependencies': []}
+    return {'device': os.getenv('MODEL_DEVICE', 'cpu'), 'models': report,
+            'note': 'File and dependency checks only; real checkpoint inference has not been verified.'}

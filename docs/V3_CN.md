@@ -15,7 +15,7 @@
 ## 测试
 在 server 安装 AI 依赖后执行 python -m unittest test_main.py test_neural.py test_v3.py。项目根执行 node --check miniprogram/pages/index/index.js 和 node --check miniprogram/i18n.js。真机测试语言切换、检测候选、手动编辑、回退、保存。高级模型需另外用真实兼容权重验收。开发分支尚未通过生产验证，不可直接暴露公网。
 
-## 下一阶段：V3.0.0-alpha.3（开发计划）
+## V3.0.0-alpha.3：P0 多模型诊断（本次实现）\n\n新增 `GET /health` 的 `model_diagnostics` 字段，分别报告 YOLO、LaMa、GFPGAN、Real-ESRGAN 的配置状态、权重文件存在性及可检测到的依赖缺失。状态包括 `not_configured`、`incomplete_configuration`、`missing_dependencies`、`configured_unverified`。这些检查不会加载权重或运行推理；`configured_unverified` 不代表模型可正常推理。保留原有 `models_configured` 字段兼容旧客户端。新增单元测试覆盖未配置、依赖缺失及未验证状态。真实权重推理、GPU兼容性和微信真机验收仍待执行。\n\n## 下一阶段：V3.0.0-alpha.3（开发计划）
 
 当前 alpha.2 已提供 YOLO、LaMa、GFPGAN、Real-ESRGAN 的可选推理适配，但真实模型权重、依赖环境及端到端测试尚未验证。以下为计划，不是已完成的功能。
 

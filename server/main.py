@@ -16,7 +16,7 @@ MAX_SIDE = 2000
 
 @app.get('/health')
 def health():
-    return {'ok': True, 'neural_ready': get_model() is not None, 'advanced_available': get_session() is not None, 'version':'3.0.0-alpha.2','models_configured':multimodel.configured()}
+    return {'ok': True, 'neural_ready': get_model() is not None, 'advanced_available': get_session() is not None, 'version':'3.0.0-alpha.2','models_configured':multimodel.configured(),'model_diagnostics':multimodel.model_diagnostics()}
 
 def decode_image(raw):
     if len(raw)>MAX_BYTES: raise HTTPException(413,'照片不能超过 8 MB')
